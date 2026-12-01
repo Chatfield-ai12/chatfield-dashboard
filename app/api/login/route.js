@@ -6,19 +6,22 @@ const supabase = createClient(
 )
 
 // Admin credentials aus env
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-const ADMIN_PASSWORT = process.env.ADMIN_PASSWORT
+const ADMINS = [
+  { email: process.env.ADMIN_EMAIL, passwort: process.env.ADMIN_PASSWORT, name: 'Chatfield Admin' },
+  { email: process.env.ADMIN_EMAIL_2, passwort: process.env.ADMIN_PASSWORT_2, name: 'Chatfield Admin' },
+]
 
 export async function POST(req) {
   const { email, passwort } = await req.json()
 
   // Admin Login
-  if (email === ADMIN_EMAIL && passwort === ADMIN_PASSWORT) {
+  const admin = ADMINS.find(a => a.email && a.email === email && a.passwort && a.passwort === passwort)
+  if (admin) {
     return Response.json({
       ok: true,
       token: 'admin-' + Date.now(),
       rolle: 'admin',
-      name: 'Chatfield Admin'
+      name: admin.name
     })
   }
 
