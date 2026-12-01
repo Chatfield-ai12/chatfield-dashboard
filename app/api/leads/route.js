@@ -12,7 +12,7 @@ export async function GET(req) {
 
   let query = supabase
     .from('leads')
-    .select('*, kunden(name, branche)')
+    .select('*')
     .order('erstellt_am', { ascending: false })
 
   // Kunde sieht nur seine Leads

@@ -31,6 +31,7 @@ export default function Dashboard() {
     fetch(leadsUrl)
       .then(r => r.json())
       .then(data => { setLeads(Array.isArray(data) ? data : []); setLaden(false) })
+      .catch(e => { console.error('leads fetch error:', e); setLaden(false) })
 
     // Admin: alle Kunden laden
     if (r === 'admin') {
