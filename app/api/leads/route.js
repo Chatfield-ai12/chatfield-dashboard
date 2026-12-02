@@ -30,6 +30,12 @@ export async function POST(req) {
   const body = await req.json().catch(() => ({}))
   const { kunden_id, besucher_name, telefon, anliegen, gespraech } = body
 
+  // Nur echte Leads: Telefonnummer (mind. 6 Ziffern) oder E-Mail
+  const kontakt = String(telefon || '')
+  if (!(kontakt.includes('@') || (kontakt.match(/\d/g) || []).length >= 6)) {
+    return Response.json({ ok: false, skipped: 'kein Kontakt' })
+  }
+
   const { data, error } = await supabase
     .from('leads')
     .insert([{ kunden_id: kunden_id || null, besucher_name, telefon, anliegen, gespraech }])
