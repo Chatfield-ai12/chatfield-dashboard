@@ -11,6 +11,8 @@ export default function Dashboard() {
   const [laden, setLaden] = useState(true)
   const [neuerKunde, setNeuerKunde] = useState({ name: '', email: '', branche: '', login_email: '', login_passwort: '' })
   const [kundeGespeichert, setKundeGespeichert] = useState(false)
+  const [kundeFehler, setKundeFehler] = useState('')
+  const [speichert, setSpeichert] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -48,17 +50,27 @@ export default function Dashboard() {
 
   async function kundeErstellen(e) {
     e.preventDefault()
-    const res = await fetch('/api/kunden', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(neuerKunde)
-    })
-    const data = await res.json()
-    if (data.id) {
-      setKunden([data, ...kunden])
-      setNeuerKunde({ name: '', email: '', branche: '', login_email: '', login_passwort: '' })
-      setKundeGespeichert(true)
-      setTimeout(() => setKundeGespeichert(false), 3000)
+    setKundeFehler('')
+    setSpeichert(true)
+    try {
+      const res = await fetch('/api/kunden', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(neuerKunde)
+      })
+      const data = await res.json()
+      if (data && data.id) {
+        setKunden([data, ...kunden])
+        setNeuerKunde({ name: '', email: '', branche: '', login_email: '', login_passwort: '' })
+        setKundeGespeichert(true)
+        setTimeout(() => setKundeGespeichert(false), 3000)
+      } else {
+        setKundeFehler(data && data.error ? data.error : 'Speichern fehlgeschlagen – unbekannter Fehler.')
+      }
+    } catch (err) {
+      setKundeFehler('Netzwerkfehler: ' + err.message)
+    } finally {
+      setSpeichert(false)
     }
   }
 
@@ -313,18 +325,23 @@ export default function Dashboard() {
                   Kunde erfolgreich erstellt!
                 </div>
               )}
-              <button type="submit" style={{
+              {kundeFehler && (
+                <div style={{ background: '#4e0608', border: '1px solid #ef4444', borderRadius: '8px', padding: '10px', marginBottom: '1rem', fontSize: '13px', color: '#f87171' }}>
+                  {kundeFehler}
+                </div>
+              )}
+              <button type="submit" disabled={speichert} style={{
                 width: '100%',
                 padding: '12px',
-                background: '#3d8ef8',
+                background: speichert ? '#2a5aa0' : '#3d8ef8',
                 color: '#fff',
                 border: 'none',
                 borderRadius: '8px',
                 fontSize: '14px',
                 fontWeight: '600',
-                cursor: 'pointer'
+                cursor: speichert ? 'not-allowed' : 'pointer'
               }}>
-                Kunde erstellen
+                {speichert ? 'Wird erstellt …' : 'Kunde erstellen'}
               </button>
             </form>
           </div>
