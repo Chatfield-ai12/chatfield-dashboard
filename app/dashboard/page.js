@@ -236,7 +236,7 @@ export default function Dashboard() {
                       {rolle === 'admin' && (
                         <td style={styles.td}>
                           <span style={{ fontSize: '12px', background: '#1f2937', padding: '2px 8px', borderRadius: '4px', color: '#9ca3af' }}>
-                            {lead.kunden?.name || '—'}
+                            {(kunden.find(k => k.id === lead.kunden_id)?.name) || '—'}
                           </span>
                         </td>
                       )}
